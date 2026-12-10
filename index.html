@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Giải pháp AIOS: vận hành doanh nghiệp bằng AI Agent | BLA Tech</title>
+<meta name="description" content="BLA Tech cùng chủ doanh nghiệp đi trọn 3 bước: quy trình hóa, số hóa, AI hóa. Giải pháp AIOS dựa trên chính hành trình BLA Education Group đã tự vận hành bằng AI Agent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#05070F; --ink2:#0B1024; --ink3:#111833;
+  --blue:#1D4ED8; --sky:#60A5FA; --cyan:#22D3EE; --violet:#8B5CF6; --pink:#E879F9;
+  --text:#0F172A; --muted:#475569; --line:#E2E8F0; --soft:#F8FAFC;
+  --onDark:#E6ECFF; --onDarkMuted:#94A3B8;
+  --ok:#22C55E; --warn:#F59E0B;
+  --grad:linear-gradient(90deg,var(--cyan),var(--violet));
+  --gradText:linear-gradient(100deg,var(--cyan) 0%,var(--violet) 60%,var(--pink) 100%);
+  --r:18px; --max:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;color:var(--text);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+section{padding:96px 0;scroll-margin-top:70px}
+.dark{background:var(--ink);color:var(--onDark)}
+.soft{background:var(--soft)}
+.eyebrow{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.02em;color:var(--cyan);border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.06);padding:6px 14px;border-radius:999px;margin-bottom:18px}
+.light .eyebrow,.soft .eyebrow{color:var(--blue);border-color:rgba(29,78,216,.25);background:rgba(29,78,216,.05)}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.18;font-weight:700;letter-spacing:-.015em;margin-bottom:14px}
+h3{font-size:19px;line-height:1.35;font-weight:700;margin-bottom:8px}
+.lead{font-size:18px;color:var(--muted);max-width:760px}
+.dark .lead{color:#B6C2E2}
+.gt{background:var(--gradText);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{color:var(--sky)}
+.center{text-align:center}.center .lead{margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;padding:14px 26px;border-radius:999px;transition:transform .15s,box-shadow .15s;cursor:pointer;border:0}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 24px rgba(29,78,216,.35)}
+.btn-grad{background:var(--grad);color:var(--ink)}
+.btn-ghost{border:1px solid #94A3B8;color:#fff;background:transparent}
+.light .btn-ghost,.soft .btn-ghost{color:var(--text);border-color:#CBD5E1}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.dark .card{background:var(--ink2);border-color:#1E2A4D}
+.card p{color:var(--muted);font-size:15.5px}
+.dark .card p{color:#A9B6D6}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.dark .tag{color:var(--cyan)}
+.sec-head{margin-bottom:48px}
+.note-draft{border:1.5px dashed var(--warn);background:#FFFBEB;color:#92400E;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:14px}
+
+/* draft ribbon */
+.draft{position:fixed;right:14px;bottom:14px;z-index:99;background:#F59E0B;color:#1F1300;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* topbar + header */
+.topbar{background:linear-gradient(90deg,#0B1F6B,#1D4ED8 55%,#0B1F6B);color:#E6ECFF;font-size:14px}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:38px;gap:12px}
+.topbar i{font-style:italic;opacity:.9}
+.topbar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-right:8px;box-shadow:0 0 10px var(--cyan)}
+.topbar .contact{display:flex;gap:22px;font-weight:600}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(5,7,15,.86);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:20px}
+header.nav img{height:34px;width:auto}
+.menu{display:flex;gap:26px;align-items:center;color:var(--onDark);font-size:15px}
+.menu a:hover{color:var(--cyan)}
+.burger{display:none;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:84px 0 96px;background:radial-gradient(900px 500px at 80% 10%,rgba(139,92,246,.22),transparent 60%),radial-gradient(700px 400px at 10% 90%,rgba(34,211,238,.12),transparent 60%),var(--ink)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 85%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center}
+.hero p.lead{margin-top:22px}
+.hero-points{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;color:#C7D2F0;font-size:15px}
+.hero-points span::before{content:"✓";color:var(--ok);font-weight:800;margin-right:8px}
+.proof{background:linear-gradient(180deg,rgba(17,24,51,.9),rgba(11,16,36,.9));border:1px solid #23305A;border-radius:24px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.proof-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.proof-h b{font-size:15px}
+.live{font-size:12px;color:var(--ok);border:1px solid rgba(34,197,94,.4);padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.08)}
+.kpi{display:grid;grid-template-columns:1fr auto;align-items:center;padding:14px 0;border-top:1px solid #1E2A4D;gap:10px}
+.kpi small{display:block;color:var(--onDarkMuted);font-size:13px}
+.kpi .from{color:#8B97B8;text-decoration:line-through;font-size:13px;text-align:right}
+.kpi .to{font-weight:800;font-size:22px;text-align:right;background:var(--gradText);-webkit-background-clip:text;background-clip:text;color:transparent}
+.proof-f{font-size:12.5px;color:var(--onDarkMuted);margin-top:12px}
+
+/* pain */
+.pain{background:#12070B}
+.pain .card{background:#1A0D13;border-color:#3A1A24}
+.pain .num{font-family:"JetBrains Mono",monospace;font-size:13px;color:#FB7185;margin-bottom:8px}
+
+/* compare */
+.compare{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:15.5px}
+.compare th,.compare td{padding:18px 20px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.compare tr:last-child td{border-bottom:0}
+.compare thead th{background:var(--soft);font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.compare thead th.us{background:var(--ink);color:#fff}
+.compare td:first-child{font-weight:600;width:22%}
+.compare td.us{background:#F5F8FF;font-weight:500}
+.compare td.them{color:var(--muted)}
+
+/* stages */
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;position:relative}
+.stage{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;position:relative}
+.stage .n{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:var(--grad);margin-bottom:16px}
+.stage .now{font-size:14.5px;color:var(--muted);border-left:3px solid #FCA5A5;padding-left:12px;margin:12px 0 16px}
+.stage ul{list-style:none;display:grid;gap:9px;font-size:15px}
+.stage li{padding-left:24px;position:relative}
+.stage li::before{content:"→";position:absolute;left:0;color:var(--blue);font-weight:700}
+.stage-out{margin-top:26px;background:var(--ink);color:var(--onDark);border-radius:22px;padding:26px 30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.stage-out b{font-size:18px}
+
+/* agents */
+.agent{display:flex;gap:16px;align-items:flex-start}
+.agent img{width:64px;height:64px;flex:none;border-radius:14px;background:#EEF2FF}
+.badge-ok{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#15803D;background:#ECFDF5;border:1px solid #A7F3D0;padding:6px 12px;border-radius:999px;margin-top:22px}
+
+/* case */
+.case-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.case{background:var(--ink2);border:1px solid #1E2A4D;border-radius:20px;padding:24px}
+.case .lbl{font-size:14px;color:#A9B6D6;min-height:44px}
+.case .before{font-size:14px;color:#8B97B8;margin-top:14px}
+.case .before s{color:#B6C2E2}
+.case .after{font-size:30px;font-weight:800;line-height:1.15;margin-top:4px;background:var(--gradText);-webkit-background-clip:text;background-clip:text;color:transparent}
+.case-more{margin-top:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+
+/* industries */
+.ind .card h3{display:flex;gap:10px;align-items:center}
+.ind .ico{font-size:24px}
+.ind .pain-l{font-size:14.5px;color:#B91C1C;background:#FEF2F2;border-radius:10px;padding:10px 12px;margin:10px 0 12px}
+.ind .fix{font-size:15px;color:var(--text)}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+.calc .card{padding:30px}
+.field{margin-bottom:22px}
+.field label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:10px}
+.field input[type=number]{width:100%;font:inherit;font-size:20px;font-weight:700;padding:12px 16px;border:1px solid #CBD5E1;border-radius:12px}
+.field input[type=range]{width:100%;accent-color:var(--blue)}
+.result{background:var(--ink);color:var(--onDark);border-radius:var(--r);padding:30px;display:flex;flex-direction:column;justify-content:center}
+.result .big{font-size:clamp(32px,4vw,44px);font-weight:800;line-height:1.1;background:var(--gradText);-webkit-background-clip:text;background-clip:text;color:transparent}
+.result .row{display:flex;justify-content:space-between;border-top:1px solid #1E2A4D;padding:14px 0;font-size:15px}
+.result small{color:var(--onDarkMuted);font-size:13px;line-height:1.5;margin-top:12px}
+
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff;display:flex;flex-direction:column}
+.step.main{border:2px solid var(--blue);box-shadow:0 18px 40px rgba(29,78,216,.12)}
+.step .k{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--blue)}
+.step .price{font-weight:800;font-size:20px;margin:10px 0 4px}
+.step p{font-size:15px;color:var(--muted);flex:1}
+.step a{margin-top:16px;font-weight:600;color:var(--blue)}
+.enterprise{margin-top:20px;border:1px dashed #94A3B8;border-radius:20px;padding:22px 26px;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;background:#fff}
+
+/* course */
+.course{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.days{display:grid;gap:14px}
+.day{border-left:4px solid var(--blue);background:#fff;border-radius:0 14px 14px 0;padding:16px 20px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dates{display:grid;gap:12px}
+.date{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.date b{font-size:17px}
+.date small{display:block;color:var(--muted);font-size:13.5px}
+.pill{font-size:12.5px;font-weight:600;color:#15803D;background:#ECFDF5;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.incl{list-style:none;display:grid;gap:10px;margin-top:6px}
+.incl li{padding-left:28px;position:relative;font-size:15.5px}
+.incl li::before{content:"✓";position:absolute;left:0;top:0;color:var(--ok);font-weight:800}
+.incl li.tbd::before{content:"?";color:var(--warn)}
+
+/* leader */
+.leader{display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:center}
+.leader img{border-radius:24px;aspect-ratio:4/5;object-fit:cover;width:100%;background:#E2E8F0}
+.creds{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.cred{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.cred b{display:block;font-size:16px}
+.cred span{font-size:13.5px;color:var(--muted)}
+.quote{border-left:4px solid var(--violet);padding:4px 0 4px 18px;font-size:18px;font-style:italic;color:#334155}
+
+/* testimonials */
+.tst p{font-size:15.5px;color:#334155}
+.who{display:flex;gap:12px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--grad)}
+.who b{display:block;font-size:15px}.who small{color:var(--muted);font-size:13px}
+.videos{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:26px}
+.videos a{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#0B1024}
+.videos img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.videos a::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+
+/* visit */
+.visit{background:radial-gradient(700px 300px at 85% 30%,rgba(34,211,238,.18),transparent 60%),var(--ink);border-radius:28px;padding:48px;display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;color:var(--onDark)}
+.visit .btn-ghost{color:#fff;border-color:#94A3B8}
+.visit .lead{color:#B6C2E2}
+.visit .eyebrow{color:var(--cyan);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.06)}
+.visit ul{list-style:none;display:grid;gap:10px;color:#C7D2F0}
+.visit li::before{content:"●";color:var(--cyan);margin-right:10px;font-size:10px;vertical-align:middle}
+
+/* faq */
+.faq details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 22px;margin-bottom:12px}
+.faq summary{font-weight:600;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font-size:22px;color:var(--blue);line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin-top:12px;color:var(--muted);font-size:15.5px}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start}
+form.cf{background:var(--ink2);border:1px solid #1E2A4D;border-radius:22px;padding:28px;display:grid;gap:14px}
+.cf label{font-size:14px;color:#C7D2F0;display:grid;gap:6px}
+.cf input,.cf select,.cf textarea{font:inherit;font-size:15px;padding:12px 14px;border-radius:12px;border:1px solid #2A3866;background:#0E1530;color:#fff}
+.cf .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cf small{color:var(--onDarkMuted);font-size:12.5px}
+.ch{display:grid;gap:14px;margin-top:24px}
+.ch a{display:flex;gap:14px;align-items:center;border:1px solid #1E2A4D;border-radius:14px;padding:14px 18px;background:var(--ink2)}
+.ch b{display:block}.ch small{color:var(--onDarkMuted)}
+.zalo{margin-top:22px;display:flex;gap:16px;align-items:flex-start;border:1px solid rgba(0,104,255,.45);background:linear-gradient(135deg,rgba(0,104,255,.18),rgba(0,104,255,.04));border-radius:18px;padding:20px}
+.zalo-ico{flex:none;width:52px;height:52px;border-radius:14px;background:#0068FF;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.zalo b{font-size:17px;color:#fff}
+.zalo p{color:#C7D2F0;font-size:15px;margin:4px 0 14px}
+.btn-zalo{background:#0068FF;color:#fff;padding:11px 22px;font-size:15px}
+
+footer{background:#03050B;color:#94A3B8;padding:56px 0 30px;font-size:14px}
+footer .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}
+footer h4{color:#fff;font-size:15px;margin-bottom:12px}
+footer ul{list-style:none;display:grid;gap:8px}
+footer .bottom{border-top:1px solid #141B33;margin-top:40px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* responsive */
+@media (max-width:1020px){
+  .hero .wrap,.calc,.course,.leader,.contact-grid,.visit{grid-template-columns:1fr}
+  .g4,.case-grid,.journey{grid-template-columns:repeat(2,1fr)}
+  .g3,.stages{grid-template-columns:1fr 1fr}
+  .videos{grid-template-columns:repeat(3,1fr)}
+  .leader img{max-width:340px}
+  footer .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  section{padding:68px 0}
+  .menu{display:none;position:absolute;top:70px;left:0;right:0;background:var(--ink);flex-direction:column;align-items:flex-start;padding:16px 20px 22px;gap:14px;border-bottom:1px solid #1E2A4D}
+  .menu.open{display:flex}
+  .burger{display:block}
+  .topbar i{display:none}
+  .g2,.g3,.g4,.stages,.case-grid,.journey,.case-more,.creds{grid-template-columns:1fr}
+  .videos{grid-template-columns:repeat(2,1fr)}
+  .compare thead{display:none}
+  .compare,.compare tbody,.compare tr,.compare td{display:block;width:100%!important}
+  .compare tr{border-bottom:1px solid var(--line)}
+  .compare td{border:0;padding:10px 18px}
+  .compare td:first-child{padding-top:18px;color:var(--blue)}
+  .compare td.them::before{content:"Khóa học dùng AI: ";font-weight:600}
+  .compare td.us::before{content:"Giải pháp AIOS: ";font-weight:700;color:var(--blue)}
+  .cf .two{grid-template-columns:1fr}
+  .visit{padding:30px}
+  footer .cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="draft">BẢN THIẾT KẾ NHÁP · 10/12/2026 · chưa đưa lên web</div>
+
+<div class="topbar"><div class="wrap">
+  <i><span class="dot"></span>Giải pháp vận hành doanh nghiệp bằng AI Agent</i>
+  <div class="contact"><a href="tel:0964000670">📞 0964.000.670</a><a href="mailto:aios@bla.vn">✉ aios@bla.vn</a></div>
+</div></div>
+
+<header class="nav"><div class="wrap">
+  <a href="#top"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/BLA-Tech_ngang_trang.svg?v=1.14.1" alt="BLA Tech"></a>
+  <nav class="menu" id="menu">
+    <a href="#giai-phap">Giải pháp AIOS</a>
+    <a href="#ket-qua">Kết quả tại BLA</a>
+    <a href="#theo-nganh">Theo ngành</a>
+    <a href="#lo-trinh">Lộ trình</a>
+    <a href="#master-ai-os">Master AI OS</a>
+    <a href="#faq">Hỏi đáp</a>
+    <a class="btn btn-grad" style="padding:10px 20px" href="#lien-he">Tư vấn giải pháp</a>
+  </nav>
+  <button class="burger" aria-label="Mở menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+</div></header>
+
+<!-- HERO -->
+<section class="hero dark" id="top"><div class="wrap">
+  <div>
+    <span class="eyebrow">Giải pháp AIOS · dành cho chủ doanh nghiệp</span>
+    <h1>Doanh nghiệp vận hành bằng <span class="hl">hệ thống AI</span>, không phụ thuộc từng người</h1>
+    <p class="lead">BLA Tech không dạy anh chị dùng thêm một công cụ AI. Chúng tôi cùng doanh nghiệp đi trọn 3 bước: <b>chuẩn hóa quy trình, số hóa dữ liệu, đưa AI Agent vào từng phòng ban</b>. Đây là con đường BLA Education Group đã tự đi và đang vận hành mỗi ngày.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href="#lien-he">Tư vấn giải pháp miễn phí</a>
+      <a class="btn btn-ghost" href="#tham-quan">Đặt lịch tham quan</a>
+      <a class="btn btn-ghost" href="https://bla.ai.vn/check-up">Check-up 3 phút</a>
+    </div>
+    <div class="hero-points"><span>Nối vào phần mềm doanh nghiệp đang dùng</span><span>Làm trên quy trình của chính công ty mình</span><span>Việc quan trọng luôn có người duyệt</span></div>
+  </div>
+  <aside class="proof" aria-label="Kết quả vận hành tại BLA">
+    <div class="proof-h"><b>Đang vận hành tại BLA Education Group</b><span class="live">● AI Agent đang chạy</span></div>
+    <div class="kpi"><div>Gọi lại khách hàng mới<small>từ lúc khách để lại thông tin</small></div><div><div class="from">2–8 giờ</div><div class="to">&lt; 2 phút</div></div></div>
+    <div class="kpi"><div>Báo cáo tuyển sinh mỗi sáng<small>bộ phận admin</small></div><div><div class="from">1 giờ</div><div class="to">2 phút</div></div></div>
+    <div class="kpi"><div>Tổng hợp công lương<small>hành chính nhân sự</small></div><div><div class="from">3 ngày</div><div class="to">~1 phút</div></div></div>
+    <p class="proof-f">Số liệu vận hành nội bộ BLA Education Group.</p>
+  </aside>
+</div></section>
+
+<!-- PAIN -->
+<section class="pain dark" id="van-de"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow" style="color:#FB7185;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.06)">Điểm nghẽn quen thuộc</span>
+    <h2>Doanh nghiệp chạy bằng người, không chạy bằng hệ thống</h2>
+    <p class="lead">Công ty càng lớn, chủ càng bận. Không phải vì làm chưa đủ chăm, mà vì cách vận hành chưa được thiết kế. Sáu gánh nặng dưới đây là hệ quả.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><div class="num">01</div><h3>Chưa có hệ thống tự động hóa</h3><p>Báo cáo, nhắc việc, trả lời khách, đối soát vẫn làm tay, từng việc một. Người làm kiệt sức, chủ doanh nghiệp vẫn phải nhắc.</p></div>
+    <div class="card"><div class="num">02</div><h3>Phụ thuộc hoàn toàn vào con người</h3><p>Người giỏi nghỉ việc là đứt một mắt xích. Cách làm nằm trong đầu từng người, không nằm trong công ty.</p></div>
+    <div class="card"><div class="num">03</div><h3>Chi phí vận hành cao</h3><p>Muốn làm thêm việc là phải thuê thêm người. Chi phí tăng gần như cùng nhịp với doanh thu.</p></div>
+    <div class="card"><div class="num">04</div><h3>Khó mở rộng</h3><p>Mỗi chi nhánh, mỗi nhóm khách mới lại phải dựng lại từ đầu, và chất lượng khó đều.</p></div>
+    <div class="card"><div class="num">05</div><h3>Năng lực công nghệ còn yếu</h3><p>Phần mềm rời rạc, dữ liệu mỗi nơi một ít, không có ai đủ chuyên môn để nối chúng lại.</p></div>
+    <div class="card"><div class="num">06</div><h3>Quy trình chưa hoàn thiện</h3><p>Nhiều việc chưa có quy trình rõ ràng, nên chưa thể giao cho ai, kể cả người lẫn máy.</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px;color:#FDA4AF">Gốc của cả sáu vấn đề là một: doanh nghiệp chưa được thiết kế như một hệ thống.</p>
+</div></section>
+
+<!-- NOT A COURSE -->
+<section class="light" id="khac-biet"><div class="wrap">
+  <div class="sec-head center">
+    <span class="eyebrow">Khác biệt</span>
+    <h2>AIOS <span class="gt">không phải</span> một khóa học dùng AI</h2>
+    <p class="lead">Cách dùng ChatGPT hay Claude, anh chị có thể tự học miễn phí trên mạng. Điều BLA Tech mang lại là thứ dân kỹ thuật khó có: <b>tư duy của một chủ doanh nghiệp đã tự đưa AI vào vận hành cả công ty</b>.</p>
+  </div>
+  <table class="compare">
+    <thead><tr><th></th><th>Khóa học dùng AI thông thường</th><th class="us">Giải pháp AIOS của BLA Tech</th></tr></thead>
+    <tbody>
+      <tr><td>Dành cho ai</td><td class="them">Cá nhân muốn học cách dùng công cụ AI</td><td class="us">Chủ doanh nghiệp và giám đốc</td></tr>
+      <tr><td>Học gì</td><td class="them">Cách cài đặt và sử dụng công cụ AI</td><td class="us">Tư duy sử dụng AI và tư duy thiết kế hệ thống: việc nào nên giao cho AI, giao thế nào, ai duyệt</td></tr>
+      <tr><td>Kết quả</td><td class="them">Dùng AI như một trợ lý cá nhân</td><td class="us">Một quy trình của công ty được thiết kế lại cho người và agent cùng làm, đã chạy thử trong lớp</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<!-- 3 STAGES -->
+<section class="soft" id="giai-phap"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Giải pháp AIOS</span>
+    <h2>3 bước để doanh nghiệp vận hành bằng AI</h2>
+    <p class="lead">AI chỉ làm tốt khi có quy trình rõ và dữ liệu gọn. Vì vậy BLA Tech không bắt đầu từ công cụ, mà đi cùng doanh nghiệp qua đủ 3 giai đoạn, và <b>làm cùng</b> thay vì chỉ dạy rồi để doanh nghiệp tự làm.</p>
+  </div>
+  <div class="stages">
+    <div class="stage">
+      <div class="n">1</div><h3>Quy trình hóa</h3>
+      <p class="now">Trước đây BLA phải thuê chuyên gia, rồi tự làm gần 2 năm mới có khoảng 150 quy trình, với rất nhiều giờ công của các trưởng phòng.</p>
+      <ul>
+        <li>AI Agent đọc toàn bộ tài liệu hiện có của doanh nghiệp</li>
+        <li>Hệ thống hóa thành tri thức doanh nghiệp: dữ liệu, quy trình, quy tắc</li>
+        <li>Viết quy trình và chỉ ra chỗ chưa logic để anh chị duyệt</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <div class="n">2</div><h3>Số hóa</h3>
+      <p class="now">Dữ liệu nằm ở nhiều phần mềm, file và máy cá nhân khác nhau, không nơi nào cho thấy bức tranh toàn công ty.</p>
+      <ul>
+        <li>Doanh nghiệp nhỏ: chuẩn hóa trên Google Drive và Google Sheet, có thể dựng CRM mini</li>
+        <li>Doanh nghiệp đang dùng phần mềm: đặt quy tắc dữ liệu và tối ưu hệ thống sẵn có</li>
+        <li>Doanh nghiệp sẵn sàng đầu tư: tư vấn xây ERP theo nghiệp vụ riêng</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <div class="n">3</div><h3>AI hóa</h3>
+      <p class="now">Phần mềm càng phức tạp, càng ít người khai thác hết. Báo cáo vẫn phải mở nhiều màn hình và tổng hợp tay.</p>
+      <ul>
+        <li>Mỗi phòng ban có AI Agent riêng, ra lệnh bằng tiếng Việt</li>
+        <li>Agent làm việc trực tiếp với phần mềm qua cổng kết nối MCP, hoặc thao tác trên máy tính như người thật</li>
+        <li>Nhân sự chuyển từ làm tay sang rà soát và duyệt</li>
+      </ul>
+    </div>
+  </div>
+  <div class="stage-out">
+    <b>Kết quả doanh nghiệp nhận được</b>
+    <span>Quy trình bài bản · Dữ liệu tập trung một nơi · AI Agent làm việc ở từng phòng ban · Tri thức ở lại công ty, không đi theo nhân sự</span>
+  </div>
+</div></section>
+
+<!-- AGENTS -->
+<section class="light" id="agents"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Nhân viên số</span>
+    <h2>Mỗi phòng ban một AI Agent</h2>
+    <p class="lead">Mỗi agent được thiết kế cho một phòng ban và một chức năng nghiệp vụ, làm việc đều, đúng quy trình như một nhân viên số. Việc quan trọng luôn có người duyệt.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card agent"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/ill/a1-kinh-doanh.svg?v=1.7.0" alt=""><div><h3>Kinh doanh và chăm sóc khách</h3><p>Trả lời tin nhắn đa kênh, nhắc theo dõi khách, soạn báo giá và hợp đồng, nhắc lịch hẹn.</p></div></div>
+    <div class="card agent"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/ill/a2-ke-toan.svg?v=1.7.0" alt=""><div><h3>Kế toán</h3><p>Nhập hóa đơn và đối soát, nhắc công nợ, lập báo cáo quản trị.</p></div></div>
+    <div class="card agent"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/ill/a3-nhan-su.svg?v=1.7.0" alt=""><div><h3>Nhân sự</h3><p>Chấm công, lọc hồ sơ ứng viên, trả lời câu hỏi nội bộ.</p></div></div>
+    <div class="card agent"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/ill/a4-van-hanh.svg?v=1.7.0" alt=""><div><h3>Vận hành</h3><p>Phân công việc, ghi biên bản họp, theo dõi checklist.</p></div></div>
+    <div class="card agent"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/ill/a5-marketing.svg?v=1.7.0" alt=""><div><h3>Marketing</h3><p>Lịch và bản nháp nội dung, báo cáo hiệu quả từng kênh.</p></div></div>
+    <div class="card agent"><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/ill/a6-giam-doc.svg?v=1.7.0" alt=""><div><h3>Ban giám đốc</h3><p>Báo cáo chỉ số mỗi sáng, trợ lý tìm số liệu khi cần quyết định.</p></div></div>
+  </div>
+  <div class="center"><span class="badge-ok">✔ Hệ thống nối vào phần mềm doanh nghiệp đang dùng. Anh chị không phải thay công cụ, chỉ cần thiết kế lại cách vận hành.</span></div>
+</div></section>
+
+<!-- CASE BLA -->
+<section class="dark" id="ket-qua"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Case study sống</span>
+    <h2>Chúng tôi đã tự làm trước, tại <span class="gt">BLA Education Group</span></h2>
+    <p class="lead">BLA Education Group, đơn vị giáo dục và du học Đức cùng Tập đoàn BLA, đã đi đủ 3 bước: khoảng 150 quy trình, hệ thống quản trị tập trung tự xây (CRM, đào tạo, tài chính, nhân sự, hồ sơ du học), và AI Agent kết nối vào hệ thống đó.</p>
+  </div>
+  <div class="case-grid">
+    <div class="case"><div class="lbl">Gọi lại khách hàng mới để lại thông tin</div><div class="before">Trước: <s>2–8 giờ, cuối tuần ~24 giờ</s></div><div class="after">30 giây – 2 phút</div></div>
+    <div class="case"><div class="lbl">Báo cáo tuyển sinh đầu ngày (admin)</div><div class="before">Trước: <s>1 giờ mỗi sáng</s></div><div class="after">2 phút</div></div>
+    <div class="case"><div class="lbl">Tổng hợp công lương (hành chính nhân sự)</div><div class="before">Trước: <s>3 ngày</s> · có phần mềm: 30 phút</div><div class="after">~1 phút</div></div>
+    <div class="case"><div class="lbl">Tin nhắn fanpage</div><div class="before">Trước: <s>đọc và nhập tay</s></div><div class="after" style="font-size:22px">Agent đọc, lấy SĐT, đưa vào CRM, phân cho sale</div></div>
+  </div>
+  <div class="case-more">
+    <div class="card"><h3>Lead không còn bị bỏ quên</h3><p>Khách để lại thông tin được phân tự động cho sale. Sale không nhận thì hệ thống tự chuyển sang người khác. Ban giám đốc thấy được tốc độ xử lý của từng người.</p></div>
+    <div class="card"><h3>Hỏi là có số liệu</h3><p>Thay vì mở từng màn hình, chủ doanh nghiệp hỏi AI Agent bằng tiếng Việt, ví dụ "sale nào hiệu quả nhất tháng này", vì agent đã được kết nối vào hệ thống quản trị.</p></div>
+  </div>
+  <div class="btns"><a class="btn btn-grad" href="#tham-quan">Đến xem tận nơi</a></div>
+</div></section>
+
+<!-- INDUSTRIES -->
+<section class="light ind" id="theo-nganh"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Theo ngành</span>
+    <h2>Mỗi ngành tắc ở một chỗ khác nhau</h2>
+    <p class="lead">Câu hỏi đầu tiên chúng tôi hỏi chủ doanh nghiệp: <b>bộ phận nào đang tốn nhiều nhân sự nhất?</b></p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3><span class="ico">🚚</span>Logistics</h3><div class="pain-l">Báo giá phải hỏi giá đối tác vận chuyển, mất 12–24 giờ. Bộ phận chứng từ cần nhiều người và ngày càng phải tăng thêm.</div><p class="fix">Dùng AI Agent để báo giá nhanh, tìm phương án vận chuyển có giá tốt nhất, và giảm việc làm tay ở bộ phận chứng từ.</p></div>
+    <div class="card"><h3><span class="ico">🦷</span>Nha khoa</h3><div class="pain-l">Chăm sóc khách hàng, theo dõi lịch hẹn, nắm thói quen và tần suất quay lại của khách.</div><p class="fix">AI Agent hỗ trợ chăm sóc khách hàng, theo dõi lịch và tần suất quay lại của từng khách.</p></div>
+    <div class="card"><h3><span class="ico">🎓</span>Giáo dục</h3><div class="pain-l">Tư vấn tuyển sinh, quản lý học viên, lớp học, giáo viên và hồ sơ qua nhiều bước.</div><p class="fix">Mô hình BLA Education Group đang chạy: CRM, hệ thống quản lý học tập và xử lý hồ sơ được kết nối với AI Agent.</p></div>
+  </div>
+</div></section>
+
+<!-- CALCULATOR -->
+<section class="soft" id="bai-toan"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Bài toán của anh chị</span>
+    <h2>Tự tính: nếu tối ưu được một phần chi phí nhân sự</h2>
+    <p class="lead">Chủ doanh nghiệp quen nhìn mọi thứ bằng tiền. Nhập chi phí nhân sự hằng tháng và một mức tối ưu anh chị cho là hợp lý để xem con số theo tháng và theo năm.</p>
+  </div>
+  <div class="calc">
+    <div class="card">
+      <div class="field"><label for="cost">Chi phí nhân sự mỗi tháng (đồng)</label><input id="cost" type="number" min="0" step="10000000" value="200000000"></div>
+      <div class="field"><label for="pct">Mức tối ưu giả định <span id="pctv">10%</span></label><input id="pct" type="range" min="5" max="30" step="1" value="10"></div>
+    </div>
+    <div class="result">
+      <div style="color:var(--onDarkMuted);font-size:14px">Ước tính tối ưu mỗi năm</div>
+      <div class="big" id="year">240.000.000 đ</div>
+      <div class="row" style="margin-top:18px"><span>Mỗi tháng</span><b id="month">20.000.000 đ</b></div>
+      <small>Đây là bài toán minh họa để anh chị tự ước tính, <b>không phải cam kết kết quả</b>.</small>
+    </div>
+  </div>
+</div></section>
+
+<!-- JOURNEY -->
+<section class="light" id="lo-trinh"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Lộ trình</span>
+    <h2>Bắt đầu nhỏ, đi đến cả hệ thống</h2>
+    <p class="lead">Anh chị không cần tự làm kỹ thuật. BLA Tech đi cùng anh chị qua ba chặng.</p>
+  </div>
+  <div class="journey">
+    <div class="step"><span class="k">BẮT ĐẦU</span><h3>Check-up doanh nghiệp</h3><div class="price">Miễn phí</div><p>12 câu hỏi, khoảng 3 phút, có kết quả ngay trên trang. Báo cáo đầy đủ gửi qua email.</p><a href="https://bla.ai.vn/check-up">Làm Check-up →</a></div>
+    <div class="step main"><span class="k">CHẶNG 1 · ĐÀO TẠO</span><h3>Master AI OS</h3><div class="price">2 ngày học trực tiếp</div><p>Học cùng TS. Nguyễn Tuấn Nam, tự tay làm trên quy trình của công ty mình, đạt bậc 3 trên thang 6 bậc AI OS.</p><a href="#master-ai-os">Xem lịch khai giảng →</a></div>
+    <div class="step"><span class="k">CHẶNG 2</span><h3>Gói khảo sát chuyên gia</h3><div class="price">Báo giá khi tư vấn</div><p>TS. Nguyễn Tuấn Nam khảo sát trực tiếp doanh nghiệp trong 4 tiếng, tại doanh nghiệp hoặc online, và đưa ra phương án giải pháp.</p><a href="#lien-he">Đăng ký tư vấn →</a></div>
+    <div class="step"><span class="k">CHẶNG 3</span><h3>Setup và tư vấn đồng hành</h3><div class="price">Báo giá khi tư vấn</div><p>BLA Tech triển khai luôn: chuẩn hóa quy trình, số hóa dữ liệu, đưa AI Agent vào vận hành, rồi đồng hành theo kỳ. Có 2 buổi TS. Nam làm việc tại doanh nghiệp.</p><a href="#lien-he">Đăng ký tư vấn →</a></div>
+  </div>
+  <div class="enterprise">
+    <div><b>Doanh nghiệp lớn, yêu cầu bảo mật cao?</b><p style="color:var(--muted);font-size:15px">Với doanh nghiệp không muốn đưa dữ liệu lên AI của bên thứ ba, BLA Tech tư vấn thiết kế giải pháp AI riêng chạy trong hạ tầng nội bộ, triển khai cùng đối tác nghiên cứu AI.</p></div>
+    <a class="btn btn-ghost" href="#lien-he">Liên hệ riêng</a>
+  </div>
+</div></section>
+
+<!-- MASTER AI OS -->
+<section class="soft" id="master-ai-os"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Chặng 1 của giải pháp</span>
+    <h2>Master AI OS: 2 ngày để chủ doanh nghiệp nhìn thấy cả hệ thống</h2>
+    <p class="lead">Chỉ khoảng một phần ba thời lượng là thao tác công cụ. Phần còn lại là tư duy quản trị doanh nghiệp có AI Agent làm việc, và áp dụng ngay vào công ty mình.</p>
+  </div>
+  <div class="course">
+    <div>
+      <div class="days">
+        <div class="day"><b>Ngày 1 · Tư duy AI First và AI Agent đầu tiên</b><p style="color:var(--muted);font-size:15px">Cài đặt tư duy AI First và AI OS trong doanh nghiệp; định nghĩa lại cách sử dụng AI; cài đặt và tạo AI Agent đầu tiên.</p></div>
+        <div class="day"><b>Ngày 2 · Agent cho quy trình của công ty và Đấu trường AI</b><p style="color:var(--muted);font-size:15px">Xây agent cho một quy trình của chính công ty mình (báo cáo hoặc đặt lịch). Ngày 2 kết thúc bằng Đấu trường AI.</p></div>
+      </div>
+      <h3 style="margin-top:28px">Anh chị mang về</h3>
+      <ul class="incl">
+        <li>AI Agent đầu tiên chạy trên máy của anh chị</li>
+        <li>Một quy trình của công ty (báo cáo hoặc đặt lịch) được thiết kế lại cho người và agent cùng làm, đã chạy thử trong lớp</li>
+        <li>Ba việc cụ thể để làm trong 30 ngày sau khóa</li>
+        <li>Bộ tài liệu tặng kèm: sổ tay học viên với 7 mẫu dùng lại được, file quy tắc mẫu và bộ bản giao việc mẫu, bộ dữ liệu mẫu để luyện tiếp, slide khóa học</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="tag">Hình thức</div>
+        <div style="font-size:26px;font-weight:800;line-height:1.2">2 ngày học trực tiếp</div>
+        <p style="margin-top:6px">Tại BLA Education Group, Hà Nội. Không yêu cầu lập trình. Anh chị cần chuẩn bị laptop RAM tối thiểu 16 GB, ổ cứng còn trống ít nhất 50 GB.</p>
+      </div>
+      <div class="dates">
+        <div class="date"><div><b>25–26/12/2026</b><small>Đón học viên 8:30 · Học 9:00–17:00</small></div><span class="pill">Mở đăng ký</span></div>
+        <div class="date"><div><b>22–23/01/2027</b><small>Đón học viên 8:30 · Học 9:00–17:00</small></div><span class="pill">Mở đăng ký</span></div>
+        <div class="date"><div><b>26–27/02/2027</b><small>Đón học viên 8:30 · Học 9:00–17:00</small></div><span class="pill">Mở đăng ký</span></div>
+      </div>
+      <div class="btns"><a class="btn btn-primary" href="#lien-he">Đăng ký giữ chỗ</a><a class="btn btn-ghost" href="https://bla.ai.vn/c/master-ai-os">Chi tiết khóa học</a></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- LEADER -->
+<section class="light" id="nguoi-dan-dat"><div class="wrap leader">
+  <img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/nam/Profile_nam_2025.jpg" alt="TS. Nguyễn Tuấn Nam">
+  <div>
+    <span class="eyebrow">Người dẫn dắt</span>
+    <h2>TS. Nguyễn Tuấn Nam</h2>
+    <p class="lead">Vừa là kỹ sư, vừa là người điều hành doanh nghiệp.</p>
+    <div class="creds">
+      <div class="cred"><b>Tiến sĩ CNTT</b><span>Đại học Heidelberg, CHLB Đức</span></div>
+      <div class="cred"><b>Á khoa</b><span>Đại học Bách khoa Hà Nội</span></div>
+      <div class="cred"><b>Chủ tịch HĐQT</b><span>BLA Education Group</span></div>
+    </div>
+    <ul class="incl">
+      <li>Trực tiếp thiết kế AIOS và dùng tại chính doanh nghiệp của mình</li>
+      <li>Trực tiếp đứng lớp Master AI OS</li>
+      <li>Trực tiếp khảo sát và làm việc với ban lãnh đạo tại doanh nghiệp trong Gói khảo sát chuyên gia và gói Setup và tư vấn đồng hành</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- TESTIMONIALS -->
+<section class="soft" id="cam-nhan"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">Khách hàng chia sẻ</span>
+    <h2>Chủ doanh nghiệp nói gì sau khi học và vận hành cùng BLA Tech</h2>
+  </div>
+  <div class="grid g3 tst">
+    <div class="card"><p>Trước khóa học, chị thấy AI mơ hồ, chỉ dùng để hỏi đáp. Thầy Nam dạy thực chiến, từ cơ bản: phân biệt AI Agent với chatbot, tạo tài khoản, đến áp dụng vào doanh nghiệp. Chị muốn dùng AI cho phòng kế toán để theo dõi, nhắc công nợ. Theo chị, doanh nghiệp phải học AI ngay bây giờ.</p><div class="who"><div class="av">N</div><div><b>Chị Nguyễn Thị Ngọc</b><small>Giám đốc, Công ty TNHH Kho vận Globalcom</small></div></div></div>
+    <div class="card"><p>"Không dùng AI sẽ bị đào thải." Sau 2 buổi học, anh nhớ nhất cách tương tác với mô hình AI để tạo trợ lý. Anh muốn dùng AI Agent quản lý email, lập báo cáo, hỗ trợ bản vẽ, thuyết minh tính toán, hồ sơ trình chủ đầu tư. Lời khuyên: hiểu cấu trúc hệ thống và học khóa bài bản.</p><div class="who"><div class="av">D</div><div><b>Anh Nguyễn Bình Dương</b><small>Tổng Giám đốc, Công ty Cổ phần VFAT Quốc tế</small></div></div></div>
+    <div class="card"><p>"Mức độ sử dụng mình trước đây cũng đang ở lớp 1 thôi. Bây giờ chắc lên được lớp 3… Các mảng mình cũng biết một chút thôi, nhưng mình chưa kết nối thành một cái hệ thống tổng thể. Bây giờ mình đã rõ hơn."</p><div class="who"><div class="av">B</div><div><b>Anh Nguyễn Thế Bình</b><small>CEO, Công ty TNHH Đầu tư Xây dựng Wincons</small></div></div></div>
+  </div>
+  <div class="videos">
+    <a href="https://www.youtube.com/watch?v=b1KPn108bUM" target="_blank" rel="noopener"><img src="https://bla.ai.vn/wp-content/uploads/2026/11/yt-b1KPn108bUM.jpg" alt="Video cảm nhận học viên"></a>
+    <a href="https://www.youtube.com/watch?v=w_WjL7cNh8g" target="_blank" rel="noopener"><img src="https://bla.ai.vn/wp-content/uploads/2026/11/yt-w_WjL7cNh8g.jpg" alt="Video cảm nhận học viên"></a>
+    <a href="https://www.youtube.com/watch?v=Ocwn5mjrnX0" target="_blank" rel="noopener"><img src="https://bla.ai.vn/wp-content/uploads/2026/11/yt-Ocwn5mjrnX0.jpg" alt="Video cảm nhận học viên"></a>
+    <a href="https://www.youtube.com/watch?v=mp5oiguQFvw" target="_blank" rel="noopener"><img src="https://bla.ai.vn/wp-content/uploads/2026/11/yt-mp5oiguQFvw.jpg" alt="Video cảm nhận học viên"></a>
+    <a href="https://www.youtube.com/watch?v=H1wdQGjMkOU" target="_blank" rel="noopener"><img src="https://bla.ai.vn/wp-content/uploads/2026/11/yt-H1wdQGjMkOU.jpg" alt="Video cảm nhận học viên"></a>
+    <a href="https://www.youtube.com/watch?v=QIoA71iAA1E" target="_blank" rel="noopener"><img src="https://bla.ai.vn/wp-content/uploads/2026/12/yt-QIoA71iAA1E.jpg" alt="Video cảm nhận học viên"></a>
+  </div>
+</div></section>
+
+<!-- VISIT -->
+<section class="light" id="tham-quan"><div class="wrap">
+  <div class="visit">
+    <div>
+      <span class="eyebrow">Xem tận nơi</span>
+      <h2>Tham quan phòng vận hành tại BLA Education Group</h2>
+      <p class="lead">Anh chị xem tận mắt một doanh nghiệp đang vận hành bằng AIOS.</p>
+      <ul style="margin-top:18px">
+        <li>Hai giờ, miễn phí, theo lịch hẹn</li>
+      </ul>
+    </div>
+    <div style="display:grid;gap:12px">
+      <a class="btn btn-grad" href="#lien-he" style="justify-content:center">Đặt lịch tham quan</a>
+      <a class="btn btn-ghost" href="tel:0964000670" style="justify-content:center">Gọi 0964.000.670</a>
+      <small style="color:var(--onDarkMuted);text-align:center">Tòa nhà BLA, 29 ngõ 32A Ngô Quyền, Hà Đông, Hà Nội</small>
+    </div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section class="soft faq" id="faq"><div class="wrap" style="max-width:860px">
+  <div class="sec-head center"><span class="eyebrow">Hỏi đáp</span><h2>Chủ doanh nghiệp thường hỏi</h2></div>
+  <details open><summary>Đây có phải một khóa học dùng ChatGPT/Claude không?</summary><p>Không. Thao tác công cụ chỉ chiếm khoảng một phần ba thời lượng Master AI OS. Trọng tâm là cách đưa AI vào vận hành doanh nghiệp: chọn quy trình, chuẩn bị dữ liệu, giao việc cho agent và kiểm soát kết quả. Master AI OS là chặng đầu của giải pháp AIOS.</p></details>
+  <details><summary>Có cần biết lập trình không? Công ty tôi không có ai giỏi IT.</summary><p>Không. Khóa dành cho chủ doanh nghiệp. Anh chị làm theo bài tập thiết kế sẵn và giao việc cho agent bằng tiếng Việt. Anh chị không cần tự làm kỹ thuật: BLA Tech đi cùng anh chị qua ba chặng.</p></details>
+  <details><summary>Doanh nghiệp nhỏ, chưa có phần mềm quản lý thì bắt đầu thế nào?</summary><p>Không bắt buộc phải có ERP. Doanh nghiệp có thể bắt đầu với Google Drive, Google Sheet làm nơi quản lý thông tin khách hàng, và cho AI Agent làm việc trên đó. Check-up miễn phí giúp anh chị biết nên bắt đầu từ đâu.</p></details>
+  <details><summary>Trong lớp có dùng dữ liệu thật của công ty tôi không?</summary><p>Bài tập trong lớp là các bài toán thực tế của một công ty mẫu, không dùng dữ liệu của học viên. Với doanh nghiệp không muốn đưa dữ liệu lên AI của bên thứ ba, BLA Tech tư vấn giải pháp AI riêng chạy nội bộ.</p></details>
+  <details><summary>Sau khóa, doanh nghiệp muốn triển khai tiếp thì sao?</summary><p>BLA Tech không chỉ tư vấn mà triển khai cùng doanh nghiệp: Gói khảo sát chuyên gia để có phương án, và Setup và tư vấn đồng hành AIOS để dựng và vận hành trên quy trình, hệ thống của doanh nghiệp. Báo giá khi đăng ký tư vấn.</p></details>
+</div></section>
+
+<!-- CONTACT -->
+<section class="dark" id="lien-he"><div class="wrap contact-grid">
+  <div>
+    <span class="eyebrow">Liên hệ</span>
+    <h2>Trao đổi với BLA Tech về <span class="gt">bài toán của doanh nghiệp anh chị</span></h2>
+    <p class="lead">Anh chị để lại thông tin, chúng tôi gọi lại tư vấn miễn phí, anh chị cần giải pháp hay khóa học nào cũng được.</p>
+    <div class="ch">
+      <a href="tel:0964000670"><span style="font-size:22px">📞</span><span><b>0964.000.670</b><small>Gọi trực tiếp</small></span></a>
+      <a href="mailto:aios@bla.vn"><span style="font-size:22px">✉</span><span><b>aios@bla.vn</b><small>Email</small></span></a>
+    </div>
+    <div class="zalo" id="nhom-zalo">
+      <div class="zalo-ico" aria-hidden="true">Zalo</div>
+      <div>
+        <b>Chưa cần tư vấn ngay?</b>
+        <p>Tham gia nhóm Zalo để nhận thông tin về chương trình.</p>
+        <a class="btn btn-zalo" href="#ZALO_GROUP_LINK" target="_blank" rel="noopener">Tham gia nhóm Zalo</a>
+      </div>
+    </div>
+  </div>
+  <form class="cf" onsubmit="event.preventDefault();this.querySelector('button').textContent='Bản nháp: form chưa kết nối';">
+    <b style="font-size:18px;color:#fff">Đăng ký nhận tư vấn</b>
+    <label>Tên của anh chị *<input required autocomplete="name" placeholder="Nguyễn Văn A"></label>
+    <label>Số điện thoại hoặc Zalo *<input required type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+    <label>Anh chị quan tâm<select><option>Tư vấn giải pháp AIOS</option><option>Đăng ký Master AI OS</option><option>Đặt lịch tham quan</option><option>Gói khảo sát chuyên gia</option></select></label>
+    <button class="btn btn-grad" type="submit" style="justify-content:center">Gửi yêu cầu tư vấn</button>
+    <small><a href="https://bla.ai.vn/privacy" style="text-decoration:underline">Chính sách bảo mật</a></small>
+  </form>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><img src="https://bla.ai.vn/wp-content/themes/bla-tech/assets/img/BLA-Tech_ngang_trang.svg?v=1.14.1" alt="BLA Tech" style="height:34px;margin-bottom:14px"><p>BLA Technology xây dựng giải pháp AI Agents cho doanh nghiệp vừa và nhỏ ở Việt Nam.</p><p style="margin-top:10px">Tòa nhà BLA, số 29 ngõ 32A, đường Ngô Quyền, phường Hà Đông, Hà Nội</p></div>
+    <div><h4>Giải pháp</h4><ul><li><a href="#giai-phap">Giải pháp AIOS</a></li><li><a href="#lo-trinh">Khảo sát chuyên gia</a></li><li><a href="#lo-trinh">Setup và đồng hành</a></li><li><a href="#tham-quan">Tham quan</a></li></ul></div>
+    <div><h4>Bắt đầu</h4><ul><li><a href="https://bla.ai.vn/check-up">Check-up miễn phí</a></li><li><a href="#master-ai-os">Master AI OS</a></li><li><a href="https://bla.ai.vn/blog">Bài viết</a></li><li><a href="https://hub.bla.ai.vn/portal.html">Cổng khách hàng</a></li></ul></div>
+    <div><h4>Liên hệ</h4><ul><li>aios@bla.vn</li><li>0964.000.670</li><li><a href="#lien-he">Gửi yêu cầu tư vấn</a></li></ul></div>
+  </div>
+  <div class="bottom"><span>© 2026 BLA Tech. Một thành viên thuộc Tập đoàn BLA.</span><span>AIOS · HỆ THỐNG VẬN HÀNH BẰNG AI</span></div>
+</div></footer>
+
+<script>
+(function(){
+  var cost=document.getElementById('cost'),pct=document.getElementById('pct');
+  var fmt=function(n){return Math.round(n).toLocaleString('vi-VN')+' đ'};
+  function calc(){var c=Math.max(0,+cost.value||0),p=+pct.value/100;
+    document.getElementById('pctv').textContent=pct.value+'%';
+    document.getElementById('month').textContent=fmt(c*p);
+    document.getElementById('year').textContent=fmt(c*p*12);}
+  cost.addEventListener('input',calc);pct.addEventListener('input',calc);calc();
+  document.querySelectorAll('#menu a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('menu').classList.remove('open')})});
+})();
+</script>
+</body>
+</html>
